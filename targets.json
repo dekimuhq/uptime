@@ -1,0 +1,16 @@
+[
+  { "id": "dekimu", "url": "https://dekimu.com/api/health" },
+  { "id": "id", "url": "https://id.dekimu.com/api/health" },
+  { "id": "hub", "url": "https://app.dekimu.com/api/health" },
+  { "id": "invoiceup", "url": "https://invoiceup.app/api/health" },
+  { "id": "miniterms", "url": "https://miniterms.com/api/health" },
+  { "id": "verify", "url": "https://verify.dekimu.com/api/health" },
+  { "id": "status", "url": "https://status.dekimu.com/api/health" },
+  { "id": "dekimu-site", "url": "https://dekimu.site/api/health" },
+  { "id": "lethe", "url": "https://lethe.dekimu.eu/api/health" },
+  { "id": "miniexplain", "url": "https://miniexplain.com/api/health" },
+  { "id": "aiterms", "url": "https://aiterms.app/api/health" },
+  { "id": "meetingoverflow", "url": "https://meetingoverflow.com/api/health" },
+  { "id": "control", "url": "https://control.dekimu.eu/api/health" },
+  { "id": "docs", "url": "https://dekimuhq.com/api/health" }
+]
