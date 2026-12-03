@@ -6,6 +6,7 @@
 // A miss is a non-2xx answer, a timeout or a network error. Response bodies are
 // never read into the output.
 import { readFile, appendFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 
 export const ATTEMPTS = 3;
 export const RETRY_MS = 20_000;
@@ -39,8 +40,15 @@ export async function probeOnce(url, fetcher = fetch, timeoutMs = TIMEOUT_MS) {
     await res.body?.cancel().catch(() => {});
     return { ok: res.ok, detail: `HTTP ${res.status}` };
   } catch (err) {
-    return { ok: false, detail: err instanceof Error ? err.name : "error" };
+    return { ok: false, detail: errorDetail(err) };
   }
+}
+
+/** fetch throws a bare TypeError for DNS/refused/reset; the cause code says which. */
+function errorDetail(err) {
+  if (!(err instanceof Error)) return "error";
+  const code = err.cause?.code;
+  return typeof code === "string" && /^[A-Z0-9_]{2,40}$/.test(code) ? code : err.name;
 }
 
 /** @param {Target} t @returns {Promise<Result>} */
@@ -62,9 +70,14 @@ export function summary(results) {
   return [head, "", "| | target | last answer | tries |", "|---|---|---|---|", ...rows, ""].join("\n");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const targets = parseTargets(JSON.parse(await readFile(new URL("./targets.json", import.meta.url), "utf8")));
-  const results = await Promise.all(targets.map((t) => probeTarget(t)));
+// pathToFileURL, not a hand-built file:// string: a guard that silently fails to
+// match would import, probe nothing and exit 0 — a green run that checked nothing.
+// UPTIME_TARGETS_FILE / UPTIME_RETRY_MS exist for the end-to-end test only.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const file = process.env.UPTIME_TARGETS_FILE ?? new URL("./targets.json", import.meta.url);
+  const targets = parseTargets(JSON.parse(await readFile(file, "utf8")));
+  const retryMs = process.env.UPTIME_RETRY_MS ? Number(process.env.UPTIME_RETRY_MS) : RETRY_MS;
+  const results = await Promise.all(targets.map((t) => probeTarget(t, { retryMs })));
   const text = summary(results);
   console.log(text);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, text);

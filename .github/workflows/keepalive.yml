@@ -1,0 +1,25 @@
+name: keepalive
+
+# GitHub disables scheduled workflows in a public repo after 60 days without
+# repository activity. Re-enabling them through the API once a month keeps the
+# probe schedule alive without empty commits. An external freshness check still
+# watches the probe's last run in case this ever stops working.
+on:
+  schedule:
+    - cron: "23 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in probe.yml keepalive.yml; do
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${wf}/enable"
+          done

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parseTargets, probeOnce, probeTarget, summary } from "./probe.mjs";
 
 const fetchSeq = (...answers) => {
@@ -45,4 +48,18 @@ test("three misses in a row fail the target with the last answer", async () => {
 test("summary heads with the down count", () => {
   assert.match(summary([{ id: "a", ok: false, detail: "HTTP 503", tries: 3 }, { id: "b", ok: true, detail: "HTTP 200", tries: 1 }]), /1 of 2 down/);
   assert.match(summary([{ id: "b", ok: true, detail: "HTTP 200", tries: 1 }]), /all 1 up/);
+});
+
+test("end to end: `node probe.mjs` exits 1 when a target is down (the entry point really runs)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "uptime-"));
+  const file = join(dir, "targets.json");
+  writeFileSync(file, JSON.stringify([{ id: "nowhere", url: "https://nowhere.invalid/api/health" }]));
+  const r = spawnSync(process.execPath, [new URL("./probe.mjs", import.meta.url).pathname], {
+    env: { ...process.env, UPTIME_TARGETS_FILE: file, UPTIME_RETRY_MS: "0", GITHUB_STEP_SUMMARY: "" },
+    encoding: "utf8",
+    timeout: 60_000,
+  });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stdout, /1 of 1 down/);
+  assert.doesNotMatch(r.stdout, /nowhere\.invalid/, "the summary names the id, never the URL");
 });
