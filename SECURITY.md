@@ -1,6 +1,6 @@
 # Security policy
 
-This is the coordinated vulnerability disclosure policy for this repository and the packages published from it.
+This is the coordinated vulnerability disclosure policy for this repository.
 
 ## Reporting a vulnerability
 
@@ -18,7 +18,7 @@ You should get a human acknowledgement within **3 business days**.
 ## What happens next
 
 - We confirm the issue, agree on severity with you, and prepare a fix privately.
-- We publish a patched release and a security advisory together, and tell you before they go out.
+- We publish the fix and, where warranted, a security advisory, and tell you before they go out.
 - Disclosure follows a **90-day window** from the day we acknowledge your report. If we need more time we ask before day 75; we do not extend on our own. After 90 days you are free to publish.
 - We credit reporters in the advisory or changelog unless you ask us not to. We do not run a bug bounty.
 
@@ -34,7 +34,7 @@ Reports are read by people, so each one needs to be worth a person's time.
 
 ## Scope
 
-In scope: the code in this repository and the packages published from it, in their latest released version.
+In scope: the workflows, scripts and configuration in this repository.
 
 Out of scope:
 
@@ -44,4 +44,4 @@ Out of scope:
 
 ## Supported versions
 
-Security fixes are made for the latest released version and ship as a patch release.
+Security fixes are made on the default branch.
